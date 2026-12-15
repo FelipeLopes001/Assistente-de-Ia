@@ -279,8 +279,15 @@ class McpClient {
     private fun encodeHeaderValue(value: Any, expectedType: String): String {
         val normalized = when (expectedType) {
             "string" -> value as? String ?: throw IllegalArgumentException("Parâmetro MCP deve ser texto.")
-            "integer" -> (value as? Number)?.toLong()?.toString()
-                ?: throw IllegalArgumentException("Parâmetro MCP deve ser inteiro.")
+            "integer" -> {
+                val number = value as? Number
+                    ?: throw IllegalArgumentException("Parâmetro MCP deve ser inteiro.")
+                val decimal = number.toDouble()
+                require(decimal.isFinite() && decimal % 1.0 == 0.0 && kotlin.math.abs(decimal) <= 9_007_199_254_740_991.0) {
+                    "Parâmetro MCP inteiro fora do intervalo seguro."
+                }
+                number.toLong().toString()
+            }
             "boolean" -> value as? Boolean
                 ?: throw IllegalArgumentException("Parâmetro MCP deve ser booleano.")
             else -> throw IllegalArgumentException("Tipo de parâmetro MCP não suportado.")
@@ -295,7 +302,7 @@ class McpClient {
 
     private fun encodeMcpName(value: String): String {
         val safe = value.isNotEmpty() && value == value.trim() &&
-            value.all { it.code in 0x20..0x7e && it != '\\r' && it != '\\n' } &&
+            value.all { it.code in 0x20..0x7e } &&
             !(value.startsWith("=?base64?") && value.endsWith("?="))
         return if (safe) value else {
             "=?base64?" + Base64.encodeToString(value.toByteArray(Charsets.UTF_8), Base64.NO_WRAP) + "?="
