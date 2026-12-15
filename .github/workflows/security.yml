@@ -41,8 +41,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Set up Gradle 9.6.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.6.1
       - uses: github/codeql-action/init@v3
         with:
           languages: java-kotlin
-      - uses: github/codeql-action/autobuild@v3
+      - name: Build project for CodeQL
+        run: gradle --no-daemon :app:assembleDebug
       - uses: github/codeql-action/analyze@v3
