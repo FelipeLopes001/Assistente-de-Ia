@@ -20,7 +20,16 @@ class McpProtocolTest {
         assertFalse(notification.has("id"))
     }
 
-    @Test fun protocolVersionIsPinnedToStableRevision() {
-        assertEquals("2025-11-25", McpProtocol.VERSION)
+    @Test fun modernProtocolMetadataIsAttachedToEveryRequest() {
+        val request = McpProtocol.currentRequest(7, "tools/list")
+        val metadata = request.getJSONObject("params").getJSONObject("_meta")
+        assertEquals(McpProtocol.CURRENT_VERSION,
+            metadata.getString("io.modelcontextprotocol/protocolVersion"))
+        assertEquals("Meu Assistente IA", metadata.getJSONObject("io.modelcontextprotocol/clientInfo").getString("name"))
+    }
+
+    @Test fun legacyProtocolRemainsAvailableForFallback() {
+        assertEquals("2025-11-25", McpProtocol.LEGACY_VERSION)
+        assertEquals("2026-07-28", McpProtocol.CURRENT_VERSION)
     }
 }
