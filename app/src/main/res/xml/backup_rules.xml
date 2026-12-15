@@ -1,0 +1,4 @@
+<full-backup-content>
+    <exclude domain="sharedpref" path="secure_vault.xml" />
+    <exclude domain="database" path="assistant.db" />
+</full-backup-content>

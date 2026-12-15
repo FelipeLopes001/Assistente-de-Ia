@@ -6,10 +6,25 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      upload_apk:
+        description: "Enviar APK como artefato temporário (consome a cota do GitHub)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
+  validate:
+    name: Test, lint and build
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,15 +33,22 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.11.1
+      - name: Unit tests
+        run: gradle --no-daemon :app:testDebugUnitTest
+      - name: Android Lint
+        run: gradle --no-daemon :app:lintDebug
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
-      - name: Upload APK
+      - name: Upload APK (manual opt-in only)
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_apk == true
         uses: actions/upload-artifact@v4
         with:
           name: MeuAssistenteIA-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 1

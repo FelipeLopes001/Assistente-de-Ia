@@ -1,0 +1,10 @@
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="secure_vault.xml" />
+        <exclude domain="database" path="assistant.db" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="secure_vault.xml" />
+        <exclude domain="database" path="assistant.db" />
+    </device-transfer>
+</data-extraction-rules>
