@@ -18,7 +18,7 @@ object SecurityGuards {
     fun safeError(raw: String): String {
         var value = raw.take(3000)
         value = Regex("(?i)Bearer\\s+[A-Za-z0-9._~+/=-]+").replace(value, "Bearer [redigido]")
-        value = Regex("""(?i)(api[_-]?key|token|secret)(["'\\s:=]+)[^\\s,"'}]+""").replace(value) { match ->
+        value = Regex("""(?i)(api[_-]?key|token|secret)(["'\s:=]+)[^\s,"'}]+""").replace(value) { match ->
             match.groupValues[1] + match.groupValues[2] + "[redigido]"
         }
         return value
