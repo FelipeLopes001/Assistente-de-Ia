@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AssistantScreen(vm: AssistantViewModel = viewModel()) {
     val state by vm.state.collectAsState()
