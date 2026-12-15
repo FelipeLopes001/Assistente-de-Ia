@@ -388,7 +388,13 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
                 require(toolCallsInCurrentTurn < 6) { "Limite de seis chamadas de ferramenta por turno atingido." }
                 val server = _state.value.mcpServers.firstOrNull { it.id == pending.serverId }
                     ?: throw IllegalStateException("Servidor MCP não encontrado.")
-                mcpClient.callTool(server, vault.get("mcp:" + server.id), pending.toolName, pending.argumentsJson)
+                val descriptor = _state.value.mcpTools.firstOrNull {
+                    it.serverId == pending.serverId && it.toolName == pending.toolName
+                } ?: throw IllegalStateException("A definição da ferramenta MCP não está mais disponível.")
+                mcpClient.callTool(
+                    server, vault.get("mcp:" + server.id), pending.toolName,
+                    pending.argumentsJson, descriptor.inputSchemaJson
+                )
             }.fold(
                 onSuccess = { it },
                 onFailure = { "A execução falhou: " + SecurityGuards.safeError(it.message ?: "erro desconhecido") }
