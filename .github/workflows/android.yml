@@ -46,7 +46,7 @@ jobs:
         run: gradle --no-daemon :app:assembleDebug
       - name: Upload APK (manual opt-in only)
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.upload_apk == true)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MeuAssistenteIA-debug
           path: app/build/outputs/apk/debug/app-debug.apk
