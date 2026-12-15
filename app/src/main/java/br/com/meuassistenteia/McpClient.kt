@@ -133,7 +133,15 @@ class McpClient {
         json: JSONObject,
         toolName: String? = null,
         customHeaders: List<Pair<String, String>> = emptyList()
-    ): JSONObject = post(server, token, json, McpProtocol.CURRENT_VERSION, null, toolName, customHeaders)
+    ): JSONObject = post(
+        server = server,
+        token = token,
+        json = json,
+        protocolVersion = McpProtocol.CURRENT_VERSION,
+        allowEmpty = false,
+        toolName = toolName,
+        customHeaders = customHeaders
+    )
 
     private suspend fun postLegacy(
         server: McpServerEntity,
